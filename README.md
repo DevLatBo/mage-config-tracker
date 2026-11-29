@@ -1,46 +1,46 @@
-# Rastreo de Cambios en Configuracion desde el Admin.
+# Admin Configuration Change Tracking
 
-Este módulo en su versión 1.3.0 presenta mejoras en su desarrollo, hay nuevas características y/o features 
-con miras a brindar una mejor experiencia en rastreo a cambios de configuración en el admin.
+In version 1.3.0, this module brings development improvements and new features
+aimed at providing a better experience when tracking configuration changes in the admin.
 
-### Propósito
-El módulo para Magento2 tiene por objetivo el poder registrar los cambios hechos en configuración 
-dentro del admin, en el cual registra datos como la sección, que configuración de dicha sección que
-se hizo, si fue verificado o revisado, quien hizo el cambio, que usuarios
-hicieron la revisión , cuando se configuró y se revisó y cuantas veces se revisó el reporte.
+### Purpose
+The Magento 2 module aims to record the changes made to the configuration
+within the admin. It stores data such as the section, which configuration setting of that section
+was changed, whether it was verified or reviewed, who made the change, which users
+reviewed it, when it was configured and reviewed, and how many times the report was reviewed.
 
-### CARACTERISTICAS
- * [Base de Datos](#base-de-datos)
+### FEATURES
+ * [Database](#database)
  * [Admin Grid](#admin-grid)
- * [Deteccion Cambios Config](#deteccion-cambios-config)
- * [Revision en Cambio de Configuracion](#revision-en-cambio-de-configuracion)
- * [Desinstalar Modulo](#desinstalar-modulo)
- * [Mejoras](#mejoras)
+ * [Config Change Detection](#config-change-detection)
+ * [Configuration Change Review](#configuration-change-review)
+ * [Uninstalling the Module](#uninstalling-the-module)
+ * [Improvements](#improvements)
  * [Bonus Info](#bonus-info)
 
-## Base de Datos
-En este módulo creamos la tabla en la base de datos llamada `devlat_settings_tracker` en el cual tiene 
-como columnas creadas:
- * id (llave primaria).
- * section (Seccion del Config).
- * path (nombre del campo de texto del cual se asigna un valor config).
- * configurated_by (guarda el id del usuario quien hizo el cambio de configuración).
- * old_value (anterior valor del config).
- * new_value (nuevo valor del config).
- * verified (booleanf el cual confirma si el cambio fue revisado).
- * verified_by (guarda en un json array sobre que usuarios y cuantas veces vieron los detalles del cambio).
- * configurated_at (Momento en el cual se hizo el cambio en el config).
- * checked (Momento en el cual se reviso el cambio).
+## Database
+This module creates the database table `devlat_settings_tracker`, which has
+the following columns:
+ * id (primary key).
+ * section (Config section).
+ * path (name of the field to which a config value is assigned).
+ * configurated_by (stores the ID of the user who made the configuration change).
+ * old_value (previous config value).
+ * new_value (new config value).
+ * verified (boolean that confirms whether the change was reviewed).
+ * verified_by (stores, in a JSON array, which users viewed the change details and how many times).
+ * configurated_at (moment the config change was made).
+ * checked (moment the change was reviewed).
 
-Tomar en cuenta que checked tiene como default `0000-00-00 00:00:00` debido a que cuando se crea 
-este registro se debe esperar primero a que ese cambio sea revisado desde el admin.
+Note that checked defaults to `0000-00-00 00:00:00`, because when the record is created
+it must first wait for the change to be reviewed from the admin.
 
-Se tiene el model, resourceModel y Collection para esta tabla que 
-se lo requerirá para gestionar los datos de esta misma tabla.
+The model, resourceModel and Collection for this table are provided and
+are required to manage its data.
 
 ## Admin Grid
-El grid se encuentra ubicado en *Admin > System > Action Logs > Settings Track Logs*.
-Se tuvo que crear un item en el menu declarandolo en el archivo **Devlat_Settings/etc/adminhtml/menu.xml**:
+The grid is located at *Admin > System > Action Logs > Settings Track Logs*.
+A menu item had to be created by declaring it in **Devlat_Settings/etc/adminhtml/menu.xml**:
 ```xml
 <add id="Devlat_Settings::config_track_logs"
              title="Settings Track Logs"
@@ -52,44 +52,38 @@ Se tuvo que crear un item en el menu declarandolo en el archivo **Devlat_Setting
              resource="Devlat_Settings::settings_track_logs"
         />
 ```
-Se lo ubica directamente por medio del parent `parent="Magento_AsynchronousOperations::system_magento_logging"`.
+It is placed directly through the parent `parent="Magento_AsynchronousOperations::system_magento_logging"`.
 
-Para consiguiente creamos el ui_component `devlat_settings_tracker_listing` declarado en 
-el layout `config_tracker_index.xml`
+Next, we create the ui_component `devlat_settings_tracker_listing`, declared in
+the layout `config_tracker_index.xml`:
 
 ```xml
     <referenceContainer name="content">
         <uiComponent name="devlat_settings_tracker_listing" />
     </referenceContainer>
 ```
-Para esta grid agregamos un archivo CSS en el cual podremos agregar algunos estilos:
-```xml
-<head>
-    <css src="Devlat_Settings::css/admin_tracker_styling.css" />
-</head>
-```
-Esta grid tiene lo siguiente:
- * **Filters**: Puedes filtrar por: id, section, verified, si fue revisado (checked) 
-y entre que tiempo fue configurado (configurated at).
- * **Search by keyword**: Este campo fulltext es usado para filtrar los items de la grid por la seccion (section).
- * **Mass Action (dropdown Actions)**:Tenemos la accion para el mass delete, en el cual puedes borrar 
-entre uno o mas items a borrar.
- * **Column Actions**: Contiene opciones de:
-   * **Verify & Update**: El cual consiste en direccionar al usuario para ver los detalles del cambio de configuración.
-   * **Delete**: Borra el item del tracking que se registró.
+The grid styles are loaded automatically from `view/adminhtml/web/css/source/_module.less`;
+no `<css>` declaration is needed in the layout.
+The grid provides the following:
+ * **Filters**: You can filter by: id, section, verified, whether it was reviewed (checked),
+and the time range in which it was configured (configurated at).
+ * **Search by keyword**: This fulltext field is used to filter the grid items by section.
+ * **Mass Action (Actions dropdown)**: We have the mass delete action, with which you can delete
+one or more items.
+ * **Column Actions**: Contains the following options:
+   * **Verify & Update**: Redirects the user to view the details of the configuration change.
+   * **Delete**: Deletes the registered tracking item.
 
-Cabe tambien declarar que tenemos opción Columns en la parte superior para habilitar o deshabilitar columnas que
-queremos visualizar.
+**Save View As...** lets you save the current view of the grid. Magento stores the visible
+columns, their order and the saved views in the `ui_bookmark` table.
 
-**Save View As...** es para poder guardar la vista actual de la grid.
+**IMPORTANT:** If you change the grid's columns or their order in the XML and do not see the
+changes, delete from the `ui_bookmark` table the items with namespace
+`devlat_settings_tracker_listing`, and then refresh the page.
 
-**IMPORTANTE:** Si hace un cambio en la grid o cambia el orden de las columnas de la misma, y no ve los cambios. Recuerde 
-de que tiene que eliminar en la tabla `ui_bookmark` en la BD los items con namespace: `devlat_settings_tracker_listing`, 
-luego proceda con un refresh a la página.
-
-## Deteccion Cambios Config
-Si queremos poder registrar los cambios que se hacen en el admin, necesitamos detectarlo mediante un 
-plugin y para ello lo declaramos en el di.xml dentro de `etc/adminhtml`:
+## Config Change Detection
+To record the changes made in the admin, we need to detect them through a
+plugin, which we declare in the di.xml inside `etc/adminhtml`:
 ```xml
     <type name="Magento\Config\Model\Config">
         <plugin name="devlat_settings_save_plugin"
@@ -97,9 +91,9 @@ plugin y para ello lo declaramos en el di.xml dentro de `etc/adminhtml`:
                 sortOrder="10" />
     </type>
 ```
-Precisamente en este plugin apunta a la clase `Magento\Config\Model\Config`, en el plugin 
-empleamos el *before* al metodo Save (osea que antes de guardar la nueva configuracion 
-detectamos el cambio y lo guardamos en nuestro tracking):
+This plugin targets the class `Magento\Config\Model\Config`. In the plugin
+we use a *before* on the Save method (that is, before the new configuration is saved
+we detect the change and store it in our tracking):
 ```php
 public function beforeSave(
         Config $subject
@@ -117,32 +111,32 @@ public function beforeSave(
         }
     }
 ```
-Método Save no tiene ningun parámetro, por lo que es un método **void** ya que no tiene 
-ningún input que estemos alterando.
+The Save method takes no parameters, so the plugin method returns **void**, since there is
+no input that we are altering.
 
-Dentro del **beforeSave** se obtiene la sección (**getSection()**), los grupos enviados desde 
-el formulario (**getGroups()**) y el ID del admin logueado (adminSession) luego se recorre 
-los grupos y llama a processGroup("seccion/grupo", ...) para cada uno.
+Inside **beforeSave** we get the section (**getSection()**), the groups sent from
+the form (**getGroups()**) and the ID of the logged-in admin (adminSession). Then it loops
+over the groups and calls processGroup("section/group", ...) for each one.
 
-Dentro de todo lo que es el método processGroup() se recorre los campos del grupo.
-Para cada configPath:
+The processGroup() method loops over the fields of the group.
+For each configPath:
 
-- Llama a isSensitiveField() para saber si es un campo password u obscure, o si está cifrado.
-- Si se marcó "Use system value" (inherit):
-    - oldValue = getStoredValue(), lo que hay en la base de datos. Si es null, no había nada guardado
-      y no se registra nada.
-    - newValue = getSystemDefault(), el valor de config.xml.
-    - Si son distintos, se enmascaran (si el campo es sensible) y se llama a saveTracker().
-- Si se envió un valor normal:
-    - normalizeConfigValue() convierte los multiselect (arrays) en un string separado por comas.
-    - Si es sensible y el valor llega como ******, el usuario no lo tocó y se salta.
-    - oldValue sale de scopeConfig->getValue(). Si el campo es sensible, ambos valores se enmascaran.
-    - isSameValue() compara los valores (los multiselect como listas). Si cambió, o si el campo es
-      sensible, llama a saveTracker().
-- Al final se llama a sí misma con cada subgrupo (groups anidados). Es recursiva.
+- It calls isSensitiveField() to know whether the field is a password or obscure field, or whether it is encrypted.
+- If "Use system value" (inherit) was checked:
+    - oldValue = getStoredValue(), what is in the database. If it is null, nothing was stored
+      and nothing is recorded.
+    - newValue = getSystemDefault(), the value from config.xml.
+    - If they differ, they are masked (if the field is sensitive) and saveTracker() is called.
+- If a regular value was submitted:
+    - normalizeConfigValue() converts multiselects (arrays) into a comma-separated string.
+    - If the field is sensitive and the value arrives as ******, the user did not touch it and it is skipped.
+    - oldValue comes from scopeConfig->getValue(). If the field is sensitive, both values are masked.
+    - isSameValue() compares the values (multiselects as lists). If it changed, or if the field is
+      sensitive, it calls saveTracker().
+- At the end it calls itself with each subgroup (nested groups). It is recursive.
 
-En método saveTracker(): crea un Tracker con section, path, usuario, old/new y verified = 0, y lo guarda en
-devlat_settings_tracker. Si algo falla, lo escribe en el log.
+The saveTracker() method creates a Tracker with section, path, user, old/new and verified = 0, and saves it in
+devlat_settings_tracker. If something fails, it writes the error to the log.
 
 ```php
 $oldValue = $this->scopeConfig->getValue($configPath);
@@ -166,34 +160,29 @@ if($oldValue != $newValue) {
     }
 }
 ```
-Es de esta forma como se procede con el registro, éste plugin está ubicado en 
-`Devlat\Settings\Plugin\Setting\Save` para que pueda revisarlo.
+This is how the recording is done. The plugin is located at
+`Devlat\Settings\Plugin\Setting\Save` so you can review it.
 
-## Revision en Cambio de Configuracion
-En el DataProvider se obtiene los datos del item que se ha accedido para su verificación 
-en el cual se obtiene los datos del  tracker item en class
+## Configuration Change Review
+The DataProvider retrieves the data of the item that was accessed for verification;
+the tracker item data is obtained in the class
 `Devlat\Settings\Ui\DataProvider\Config`.
 
-Para poder visualizar en detalle el cambio de configuración, tenemos que crear un nuevo 
-ui_component y lo tenemos declarado en el layout config_tracker_verify:
+To view the configuration change in detail, we had to create a new
+ui_component, declared in the layout config_tracker_verify:
 
 ```xml
 <referenceContainer name="content">
     <uiComponent name="devlat_settings_tracker_verify"/>
 </referenceContainer>
 ```
-Como en la grid incluimos un archivo CSS, de igual forma lo incluimos 
-para esta sección para agregar estilos:
-```xml
-<head>
-    <css src="Devlat_Settings::css/admin_tracker_styling.css" />
-</head>
-```
+As with the grid, the styles for this section also come from
+`view/adminhtml/web/css/source/_module.less`; no `<css>` declaration is needed in the layout.
 
-El ui_component `devlat_settings_tracker_verify` no mostrará un form con inputs, 
-solo READONLY, no se efectuara un cambio en campos como *sections, path, configurated_at y verified*.
+The ui_component `devlat_settings_tracker_verify` does not display a form with inputs,
+only READONLY data; fields such as *sections, path, configurated_at and verified* are not modified.
 
-El único cambio que será actualizado sera el de Verified que se realizará mediante una llamada en un ajax:
+The only change that will be updated is Verified, which is done through an ajax call:
 ```js
 $.ajax({
     url: "<?= $block->getUrl('config/ajax/verification')?>",
@@ -212,68 +201,68 @@ $.ajax({
     }
 })
 ```
-Éste código se encuentra en un template que fue incorporado por medio de un bloque 
-dentro del ui_component:
+This code is in a template that was incorporated through a block
+inside the ui_component:
 ```xml
 <htmlContent name="group_title">
     <argument name="block" xsi:type="object">Devlat\Settings\Block\Adminhtml\Verification</argument>
 </htmlContent>
 ```
 
-De esta forma cada vez que el usuario ingresa a la página de "Verify & Update" el ajax se ejecuta.
-El estado de _Verified_ se mantiene en su estado anterior confirmando al usuario de que ese item no fué 
-revisado con anterioridad, por ejemplo:
-Si el usuario ve por primera vez el item, el Verified mantiene su valor anterior **False**, si hace refresh 
-el usuario pues Verified muestra el valor de **True** en _Verified_.
+This way, every time the user enters the "Verify & Update" page the ajax runs.
+The _Verified_ state keeps its previous value, letting the user know that the item had not been
+reviewed before. For example:
+if the user views the item for the first time, Verified keeps its previous value **False**; if the user
+refreshes the page, Verified shows the value **True**.
 
-## Desinstalar Modulo
-El proceso de desinstalación del módulo es sencillo, se puede deshabilitarlo  y borrarlo directamente o 
-puede usar el comando module:uninstall, pero no olvide tomar para éste módulo en consideracion lo siguiente:
+## Uninstalling the Module
+Uninstalling the module is simple: you can disable it and delete it directly, or
+use the module:uninstall command, but keep the following in mind for this module:
 
-* Se ha desarrollado un nuevo comando en el cual el usuario puede ejecutar:
-`bin/magento devlat:settings:cleanup`. Hace que se elimine la tabla `devlat_settings_tracker` con toda su data.
-* El  nuevo comando le pregunta al usuario para confirmar dicha acción con el fin de evitar una ejecución accidental.
-* Si el usuario elimina la tabla, ya no será posible acceder a la página de la grid y redireccionará al home del admin.
+* A new command has been developed that the user can run:
+`bin/magento devlat:settings:cleanup`. It deletes the `devlat_settings_tracker` table along with all its data.
+* The new command asks the user to confirm the action to avoid accidental execution.
+* If the user deletes the table, it will no longer be possible to access the grid page, and the user will be redirected to the admin home.
 
-## Mejoras
-**Plugin de guardado (Plugin/Setting/Save.php)**
-- Ahora solo registra un cambio si el valor realmente cambió (isSameValue()). En los multiselect
-  compara la lista de valores.
-- Los multiselect se guardan como texto separado por comas (normalizeConfigValue()).
-- Los campos password o cifrados se detectan con isSensitiveField() y en el tracker se guardan como
-  ******. Si el valor llega como asteriscos, se entiende que no se tocó y no se registra.
-- Cuando se marca "Use system value" (inherit), se registra el cambio del valor guardado al default de
-  config.xml (getStoredValue() y getSystemDefault()).
-- Se procesan también los subgrupos anidados, porque processGroup() es recursivo.
+## Improvements
+**Save plugin (Plugin/Setting/Save.php)**
+- It now only records a change if the value actually changed (isSameValue()). For multiselects,
+  it compares the list of values.
+- Multiselects are stored as comma-separated text (normalizeConfigValue()).
+- Password or encrypted fields are detected with isSensitiveField() and stored in the tracker as
+  ******. If the value arrives as asterisks, it is understood that it was not touched and it is not recorded.
+- When "Use system value" (inherit) is checked, the change from the stored value to the config.xml
+  default is recorded (getStoredValue() and getSystemDefault()).
+- Nested subgroups are also processed, because processGroup() is recursive.
 
-**Verificación**
-- La lógica de "marcar como verificado" se movió a un servicio nuevo, Model/Service/Verifier.php.
-  Antes estaba duplicada en el controlador AJAX.
-- El controlador Tracker/Verify ahora verifica al abrir la página, así que el contador se actualiza
-  solo. Se quitaron el bloque y la plantilla de confirmación que había antes.
-- En verified_by, el último usuario que verificó queda primero, y el formulario muestra "Last time
+**Verification**
+- The "mark as verified" logic was moved to a new service, Model/Service/Verifier.php.
+  Before, it was duplicated in the AJAX controller.
+- The Tracker/Verify controller now verifies when the page is opened, so the counter updates
+  by itself. The block and the confirmation template that existed before were removed.
+- In verified_by, the last user who verified comes first, and the form shows "Last time
   checked by: …".
-- Si el ID no existe, se lanza NoSuchEntityException y la respuesta JSON trae un mensaje de error
-  claro.
+- If the ID does not exist, a NoSuchEntityException is thrown and the JSON response includes a clear
+  error message.
 
-**Base de datos**
-- old_value y new_value pasaron de varchar(128) a text, para que los valores largos no se corten.
-- Se completó db_schema_whitelist.json con configurated_by y verified_by.
+**Database**
+- old_value and new_value changed from varchar(128) to text, so long values are not truncated.
+- db_schema_whitelist.json was completed with configurated_by and verified_by.
 
-**Estilos**
-- El CSS suelto se reemplazó por view/adminhtml/web/css/source/_module.less, y se quitaron los <css>
-  de los layouts.
+**Styles**
+- The standalone CSS was replaced by view/adminhtml/web/css/source/_module.less, and the <css>
+  entries were removed from the layouts.
 
 ## Bonus Info
-Se usa un propio logger en donde se hace seguimiendo a las acciones 
-que se realizan dentro de este módulo:
- * Al actualizar y confirmar de que se haya verificado o revisado uno de los items de la sección del Tracking.
- * Al registrar el cambio de configuración dentro del Tracking.
+The module uses its own logger to keep track of the actions
+performed within it:
+ * When updating and confirming that one of the Tracking section items has been verified or reviewed.
+ * When recording the configuration change in the Tracking.
 
-Se incluyó una forma de dar algo de estilo para el Verified tanto desde la grid 
-como en el otro ui_component donde se visualiza la info sobre el cambio de configuración:
+A way to style Verified was included, both in the grid
+and in the other ui_component where the configuration change info is displayed:
 
-1. Primero para la grid en column Verified se define el component:
+1. First, for the grid, the component is defined in the Verified column:
 ```xml
 <column name="verified" component="Devlat_Settings/js/grid/columns/custom">
     <settings>
@@ -282,19 +271,19 @@ como en el otro ui_component donde se visualiza la info sobre el cambio de confi
         <dataType>select</dataType>
         <filter>select</filter>
     </settings>
-</column> 
+</column>
 ```
-Justo aca es donde se define el bodyTempl y el script se valida el status del item.
+This is where the bodyTmpl is defined and the script validates the item's status.
 
-2. En el ui_component `devlat_settings_tracker_verify` como hicimos en la grid, 
-Definimos nuestro template en field verified:
+2. In the ui_component `devlat_settings_tracker_verify`, as we did in the grid,
+we define our template in the verified field:
 ```xml
 <field name="verified" formElement="input">
     <settings>
         <elementTmpl>Devlat_Settings/form/element/verified_bool</elementTmpl>
         <label translate="true">Verified</label>
     </settings>
-</field> 
+</field>
 ...
 <field name="verified_by" formElement="input">
 <settings>
@@ -304,14 +293,14 @@ Definimos nuestro template en field verified:
 </field>
 ...
 ```
-_verified_bool_ es el template es donde definimos  el mensaje a mostrar dependiendo 
-el estado de verified con un "Yes" o "No".
+_verified_bool_ is the template where we define the message to display depending
+on the verified state, with a "Yes" or "No".
 
-_list_user_verified_ es el template donde mostramos la lista de usuarios que realizaron una 
-anterior verificación.
+_list_user_verified_ is the template where we show the list of users who performed a
+previous verification.
 
-3. Para las colunas de *Verified by* y *Configurated by* se customizaron para dar una 
-mejor presentación a la grid.
+3. The *Verified by* and *Configurated by* columns were customized to give the grid
+a better presentation.
 ```xml
 <column name="configurated_by"
         component="Devlat_Settings/js/grid/columns/configuratedBy"
@@ -329,16 +318,16 @@ mejor presentación a la grid.
     </settings>
 </column>
 ```
-Tomar encuenta de que ambas columnas en primera instancia son IDs por lo cual 
-mostramos el username que se los obtienen directo en `class` por consultas a la BD.
+Note that both columns are initially IDs, so
+we display the username, which is obtained directly in the `class` through DB queries.
 
-El `component` es útil para la validacion de los datos y el estilo al que se le 
-proporcionará.
+The `component` is useful for validating the data and for the styling that will be
+applied to it.
 
 
 ---
 
-Espero que éste README sea de tu ayuda y de mayor
-utilidad para el desarrollo y entendimiento del módulo.
+I hope this README is helpful and useful for the
+development and understanding of the module.
 
-### **Ing. Oscar Rolando Gamboa Acho.** 🇧🇴
+### **Eng. Oscar Rolando Gamboa Acho.** 🇧🇴
