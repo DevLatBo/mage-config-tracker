@@ -24,7 +24,7 @@
         </settings>
         <aclResource>Devlat_Settings::config_track_logs</aclResource>
         <dataProvider name="devlat_settings_tracker_listing_data_source"
-                      class="Magento\Framework\View\Element\UiComponent\DataProvider\DataProvider">
+                      class="Devlat\Settings\Ui\DataProvider\TrackerListing">
             <settings>
                 <requestFieldName>id</requestFieldName>
                 <primaryFieldName>id</primaryFieldName>
@@ -69,7 +69,7 @@
             </action>
         </massaction>
     </listingToolbar>
-    <columns name="devlat_settings_tracker_columns">
+    <columns name="devlat_settings_tracker_columns" component="Devlat_Settings/js/grid/listing">
         <!-- Click in one of the rows of the table in order to redirect to edit page !-->
         <settings>
             <childDefaults>
