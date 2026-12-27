@@ -79,6 +79,22 @@ table.data-grid {
             }
         }
     }
+    tfoot {
+        tr.data-grid-totals {
+            td {
+                background-color: @data-grid-th__background-color;
+                border: @data-grid-cell__border-width @data-grid-th__border-style @data-grid-th__border-color;
+                border-left-color: transparent;
+                color: @data-grid-th__color;
+                font-weight: @font-weight__semibold;
+                padding: @data-grid-th__padding-vertical @data-grid-th__padding-horizontal;
+
+                &:first-child {
+                    border-left-color: @data-grid-th__border-color;
+                }
+            }
+        }
+    }
 }
 
 
