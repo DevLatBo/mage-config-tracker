@@ -1,6 +1,6 @@
 # Admin Configuration Change Tracking
 
-In version 1.3.0, this module brings development improvements and new features
+In version 1.3.1, this module brings development improvements and new features
 aimed at providing a better experience when tracking configuration changes in the admin.
 
 ### Purpose
@@ -226,32 +226,19 @@ use the module:uninstall command, but keep the following in mind for this module
 
 ## Improvements
 **Save plugin (Plugin/Setting/Save.php)**
-- It now only records a change if the value actually changed (isSameValue()). For multiselects,
-  it compares the list of values.
-- Multiselects are stored as comma-separated text (normalizeConfigValue()).
-- Password or encrypted fields are detected with isSensitiveField() and stored in the tracker as
-  ******. If the value arrives as asterisks, it is understood that it was not touched and it is not recorded.
-- When "Use system value" (inherit) is checked, the change from the stored value to the config.xml
-  default is recorded (getStoredValue() and getSystemDefault()).
-- Nested subgroups are also processed, because processGroup() is recursive.
+- Fixed Bug for 'use system value' case.
+- Image Fields input file error response.
+- Image fields now record the uploaded file name, and an empty value when the
+  image is deleted.
+- Multiselect fields no longer register a change when only the order of the
+  options differs.
+- Tracker model getters now accept empty values, and the `configurated_at`
+  column name was corrected.
 
-**Verification**
-- The "mark as verified" logic was moved to a new service, Model/Service/Verifier.php.
-  Before, it was duplicated in the AJAX controller.
-- The Tracker/Verify controller now verifies when the page is opened, so the counter updates
-  by itself. The block and the confirmation template that existed before were removed.
-- In verified_by, the last user who verified comes first, and the form shows "Last time
-  checked by: …".
-- If the ID does not exist, a NoSuchEntityException is thrown and the JSON response includes a clear
-  error message.
-
-**Database**
-- old_value and new_value changed from varchar(128) to text, so long values are not truncated.
-- db_schema_whitelist.json was completed with configurated_by and verified_by.
-
-**Styles**
-- The standalone CSS was replaced by view/adminhtml/web/css/source/_module.less, and the <css>
-  entries were removed from the layouts.
+**Grid**
+- Added total in footer (only for verifiers column).
+- Including more styles for footer.
+- Customizing DataProvider.
 
 ## Bonus Info
 The module uses its own logger to keep track of the actions
