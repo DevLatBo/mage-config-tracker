@@ -18,9 +18,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return int
+     * @return ?int
      */
-    public function getEntityId(): int
+    public function getEntityId(): ?int
     {
         return $this->getData(self::ENTITY_ID);
     }
@@ -35,9 +35,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return string
+     * @return ?string
      */
-    public function getSection(): string
+    public function getSection(): ?string
     {
         return $this->getData(self::SECTION);
     }
@@ -52,9 +52,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return string
+     * @return ?string
      */
-    public function getPath(): string
+    public function getPath(): ?string
     {
         return $this->getData(self::PATH);
     }
@@ -69,9 +69,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return string
+     * @return ?int
      */
-    public function getConfiguratedBy(): string
+    public function getConfiguratedBy(): ?int
     {
         return $this->getData(self::CONFIGURATED_BY);
     }
@@ -85,17 +85,27 @@ class Tracker extends AbstractModel implements TrackerInterface
         return $this->setData(self::CONFIGURATED_BY, $configuratedBy);
     }
 
-    public function getOldValue(): string
+    /**
+     * @return ?string
+     */
+    public function getOldValue(): ?string
     {
         return $this->getData(self::OLD_VALUE);
     }
 
+    /**
+     * @param $oldValue
+     * @return TrackerInterface
+     */
     public function setOldValue($oldValue): TrackerInterface
     {
         return $this->setData(self::OLD_VALUE, $oldValue);
     }
 
-    public function getNewValue(): string
+    /**
+     * @return ?string
+     */
+    public function getNewValue(): ?string
     {
         return $this->getData(self::NEW_VALUE);
     }
@@ -110,7 +120,7 @@ class Tracker extends AbstractModel implements TrackerInterface
      */
     public function getVerified(): bool
     {
-        return $this->getData(self::VERIFIED);
+        return (bool)$this->getData(self::VERIFIED);
     }
 
     /**
@@ -140,9 +150,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return \DateTime
+     * @return ?string
      */
-    public function getConfiguredAt(): \DateTime
+    public function getConfiguredAt(): ?string
     {
         return $this->getData(self::CONFIGURATED_AT);
     }
@@ -157,9 +167,9 @@ class Tracker extends AbstractModel implements TrackerInterface
     }
 
     /**
-     * @return \DateTime
+     * @return ?string
      */
-    public function getChecked(): \DateTime
+    public function getChecked(): ?string
     {
         return $this->getData(self::CHECKED);
     }

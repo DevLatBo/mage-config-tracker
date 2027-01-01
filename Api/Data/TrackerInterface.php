@@ -12,13 +12,13 @@ interface TrackerInterface
     const NEW_VALUE = 'new_value';
     const VERIFIED = 'verified';
     const VERIFIED_BY = 'verified_by';
-    const CONFIGURATED_AT = 'configured_at';
+    const CONFIGURATED_AT = 'configurated_at';
     const CHECKED = 'checked';
 
     /**
-     * @return int
+     * @return ?int
      */
-    public function getEntityId(): int;
+    public function getEntityId(): ?int;
 
     /**
      * @param $entityId
@@ -27,9 +27,9 @@ interface TrackerInterface
     public function setEntityId($entityId): self;
 
     /**
-     * @return string
+     * @return ?string
      */
-    public function getSection(): string;
+    public function getSection(): ?string;
 
     /**
      * @param $section
@@ -38,9 +38,9 @@ interface TrackerInterface
     public function setSection($section): self;
 
     /**
-     * @return string
+     * @return ?string
      */
-    public function getPath(): string;
+    public function getPath(): ?string;
 
     /**
      * @param $path
@@ -49,19 +49,20 @@ interface TrackerInterface
     public function setPath($path): self;
 
     /**
-     * @return string
+     * @return ?int
      */
-    public function getConfiguratedBy(): string;
+    public function getConfiguratedBy(): ?int;
 
     /**
      * @param $configuratedBy
      * @return $this
      */
     public function setConfiguratedBy($configuratedBy): self;
+
     /**
-     * @return string
+     * @return ?string
      */
-    public function getOldValue(): string;
+    public function getOldValue(): ?string;
 
     /**
      * @param $oldValue
@@ -70,9 +71,9 @@ interface TrackerInterface
     public function setOldValue($oldValue): self;
 
     /**
-     * @return string
+     * @return ?string
      */
-    public function getNewValue(): string;
+    public function getNewValue(): ?string;
 
     /**
      * @param $newValue
@@ -94,7 +95,7 @@ interface TrackerInterface
     /**
      * @return string | null
      */
-    public function getVerifiedBy(): string | null;
+    public function getVerifiedBy(): ?string;
 
     /**
      * @param $verifiedBy
@@ -103,9 +104,9 @@ interface TrackerInterface
     public function setVerifiedBy($verifiedBy): self;
 
     /**
-     * @return \DateTime
+     * @return ?string
      */
-    public function getConfiguredAt(): \DateTime;
+    public function getConfiguredAt(): ?string;
 
     /**
      * @param $configuredAt
@@ -114,9 +115,9 @@ interface TrackerInterface
     public function setConfiguratedAt($configuredAt): self;
 
     /**
-     * @return \DateTime
+     * @return ?string
      */
-    public function getChecked(): \DateTime;
+    public function getChecked(): ?string;
 
     /**
      * @param $checked

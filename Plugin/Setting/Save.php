@@ -141,10 +141,10 @@ class Save
             ->from($this->resourceConnection->getTableName('core_config_data'), 'value')
             ->where('path = ?', $configPath)
             ->where('scope = ?', ScopeConfigInterface::SCOPE_TYPE_DEFAULT)
-            ->where('scope_id', 0);
+            ->where('scope_id = ?', 0);
         $value = $connection->fetchOne($select);
 
-        return $value === false ? null : $value['value'];
+        return $value === false ? null : (string)$value;
     }
 
     private function getSystemDefault(string $configPath): string
