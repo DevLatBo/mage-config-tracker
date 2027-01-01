@@ -192,8 +192,18 @@ class Save
             if (!isset($data['value'])) {
                 continue;
             }
-            $isMultiselect = is_array($data['value']);
-            $newValue = $this->normalizeConfigValue($data['value']);
+
+            $isUpload = is_array($data['value']) && array_key_exists('tmp_name', $data['value']);
+            $isMultiselect = !$isUpload && $this->isMultiselectField($configPath);
+
+            if ($isUpload) {
+                $newValue = $this->getUploadValue($data['value']);
+                if ($newValue === null) {
+                    continue;
+                }
+            } else {
+                $newValue = $this->normalizeConfigValue($data['value'], $isMultiselect);
+            }
 
             if ($isSensitive && preg_match('/^\*+$/', $newValue)) {
                 continue;
@@ -218,18 +228,52 @@ class Save
     }
 
     /**
+     * Returns file name if uploaded, '' in case is deleted, null if there is no change.
+     * @param array $value
+     * @return ?string
+     */
+    private function getUploadValue(array $value): ?string
+    {
+        $res = null;
+
+        if (!empty($value['tmp_name'])) {
+            $res = (string)($value['name'] ?? '');
+        } elseif (!empty($value['delete'])) {
+            $res = '';
+        }
+
+        return $res;
+    }
+
+    /**
+     * Validates if its a multiselect field.
+     * @param string $configPath
+     * @return bool
+     */
+    private function isMultiselectField(string $configPath): bool
+    {
+        $element = $this->configStructure->getElement($configPath);
+        return $element instanceof Config\Structure\Element\Field
+            && $element->getType() === 'multiselect';
+    }
+
+    /**
      * Captures the input config value for text and multiselect config fields.
      * @param string|array $value
      * @return string
      */
-    private function normalizeConfigValue(string|array $value): string
+    private function normalizeConfigValue(string|array $value, bool $isMultiselect): string
     {
         if (!is_array($value)) {
             return $value;
         }
-        $value = array_filter($value, function($v) {
-            return $v !== '' && !is_null($v);
-        });
+
+        if ($isMultiselect) {
+            // Remove empty options.
+            $value = array_filter($value, function ($option) {
+                return $option  !== '' && $option !== null;
+            });
+        }
 
         return implode(',', $value);
     }
@@ -248,6 +292,9 @@ class Save
         }
         $old = $oldValue === '' ? [] : explode(',', $oldValue);
         $new = $newValue === '' ? [] : explode(',', $newValue);
+
+        sort($old);
+        sort($new);
 
         return $old === $new;
     }
